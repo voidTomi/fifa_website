@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-mk="FIFA — Фудбалот го обединува светот" data-en="FIFA — Football Unites the World">FIFA — Фудбалот го обединува светот</title>
+    <meta name="description"
+          data-mk="Презентациска веб-страница инспирирана од FIFA — мисија, водство, програми, рангирање и натпревари."
+          data-en="A presentation website inspired by FIFA — mission, leadership, programs, ranking and tournaments."
+          content="Презентациска веб-страница инспирирана од FIFA." />
+
+    <!-- ============================================================
+         ТИПОГРАФИЈА (Google Fonts)
+         Archivo  -> наслови / податоци (display)
+         Inter    -> текст (body)
+    ============================================================= -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- ============================================================
+         TAILWIND CSS (преку CDN) + конфигурација на брендот
+    ============================================================= -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Палета на FIFA: кралско сина, темносина, чиста бела + дискретен златен акцент (трофеј)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy:    "#0A1633", // темносина (длабока позадина)
+                        royal:   "#1E50A2", // кралско сина (примарна)
+                        bright:  "#2E6FD8", // посветла сина (акцент / линкови)
+                        gold:    "#C9A24B", // златна (трофеи / рангирање, се користи штедливо)
+                        mist:    "#F4F7FB", // светла позадина за секции
+                        ink:     "#0B1220", // основен текст
+                    },
+                    fontFamily: {
+                        display: ['Archivo', 'system-ui', 'sans-serif'],
+                        body:    ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- ============================================================
+         ДОПОЛНИТЕЛЕН CSS (ефекти што Tailwind не ги покрива лесно)
+    ============================================================= -->
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Archivo', sans-serif; }
+
+        /* Анимиран сјај врз hero градиентот */
+        @keyframes sheen {
+            0%   { transform: translateX(-30%) translateY(-10%) rotate(8deg); opacity: .0; }
+            50%  { opacity: .35; }
+            100% { transform: translateX(60%) translateY(10%) rotate(8deg); opacity: 0; }
+        }
+        .hero-sheen { animation: sheen 9s ease-in-out infinite; }
+
+        /* Постепено појавување при скрол */
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.is-visible { opacity: 1; transform: none; }
+
+        /* Подвлекување на активниот навигациски линк */
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ""; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0;
+            background: #C9A24B; transition: width .25s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* Табела за рангирање во стил на ТВ-семафор */
+        .rank-row { transition: background .2s ease; }
+        .rank-row:hover { background: rgba(46,111,216,.06); }
+
+        /* Почитување на корисници што претпочитаат намалена анимација */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .hero-sheen { animation: none; }
+            .reveal { transition: none; opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+
+<body class="bg-white text-ink antialiased">
+
+<!-- ============================================================
+     1) НАВИГАЦИЈА (Header / Navbar)
+============================================================= -->
+<header id="top" class="fixed top-0 inset-x-0 z-50 bg-navy/90 backdrop-blur-md border-b border-white/10">
+    <nav class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex items-center justify-between h-16 lg:h-20">
+
+            <!-- Лого (placeholder: штит + глобус) -->
+            <a href="#top" class="flex items-center gap-3 group" aria-label="Почетна">
+                <svg viewBox="0 0 48 48" class="w-9 h-9 lg:w-10 lg:h-10" aria-hidden="true">
+                    <path d="M24 2 L42 9 V25 C42 36 34 43 24 46 C14 43 6 36 6 25 V9 Z"
+                          fill="#1E50A2" stroke="#C9A24B" stroke-width="1.6"/>
+                    <circle cx="24" cy="23" r="9" fill="none" stroke="#fff" stroke-width="1.5"/>
+                    <path d="M15 23 H33 M24 14 V32 M17 17 L31 29 M31 17 L17 29"
+                          stroke="#fff" stroke-width="1.1" opacity=".75"/>
+                </svg>
+                <span class="font-display font-900 text-white text-xl lg:text-2xl tracking-tight leading-none">
+            FIFA
+            <span class="block text-[10px] lg:text-[11px] font-600 tracking-[.28em] text-gold/90"
+                  data-mk="СВЕТСКА ФУДБАЛСКА ФЕДЕРАЦИЈА" data-en="WORLD FOOTBALL FEDERATION">СВЕТСКА ФУДБАЛСКА ФЕДЕРАЦИЈА</span>
+          </span>
+            </a>
+
+            <!-- Десктоп линкови -->
+            <div class="hidden lg:flex items-center gap-8">
+                <a href="#about"      class="nav-link text-sm font-500 text-white/85 hover:text-white" data-mk="За нас"          data-en="About">За нас</a>
+                <a href="#programs"   class="nav-link text-sm font-500 text-white/85 hover:text-white" data-mk="Развој"          data-en="Development">Развој</a>
+                <a href="#tournaments"class="nav-link text-sm font-500 text-white/85 hover:text-white" data-mk="Натпреварувања"   data-en="Competitions">Натпреварувања</a>
+                <a href="#news"       class="nav-link text-sm font-500 text-white/85 hover:text-white" data-mk="Вести"            data-en="News">Вести</a>
+                <a href="#contact"    class="nav-link text-sm font-500 text-white/85 hover:text-white" data-mk="Контакт"          data-en="Contact">Контакт</a>
+
+                <!-- Избор на јазик (Повеќејазичност) -->
+                <div class="flex items-center rounded-full border border-white/20 overflow-hidden text-xs font-700">
+                    <button data-lang="mk" class="lang-btn px-3 py-1.5 bg-gold text-navy">МК</button>
+                    <button data-lang="en" class="lang-btn px-3 py-1.5 text-white/80 hover:text-white">EN</button>
+                </div>
+            </div>
+
+            <!-- Хамбургер копче (мобилно) -->
+            <button id="hamburger" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-white hover:bg-white/10"
+                    aria-label="Мени" aria-expanded="false" aria-controls="mobile-menu">
+                <svg id="icon-open"  class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Мобилно мени (паѓачко) -->
+    <div id="mobile-menu" class="lg:hidden hidden bg-navy border-t border-white/10">
+        <div class="px-5 py-4 flex flex-col gap-1">
+            <a href="#about"       class="mobile-link py-3 px-2 rounded-lg text-white/90 hover:bg-white/10" data-mk="За нас"        data-en="About">За нас</a>
+            <a href="#programs"    class="mobile-link py-3 px-2 rounded-lg text-white/90 hover:bg-white/10" data-mk="Развој"        data-en="Development">Развој</a>
+            <a href="#tournaments" class="mobile-link py-3 px-2 rounded-lg text-white/90 hover:bg-white/10" data-mk="Натпреварувања" data-en="Competitions">Натпреварувања</a>
+            <a href="#news"        class="mobile-link py-3 px-2 rounded-lg text-white/90 hover:bg-white/10" data-mk="Вести"          data-en="News">Вести</a>
+            <a href="#contact"     class="mobile-link py-3 px-2 rounded-lg text-white/90 hover:bg-white/10" data-mk="Контакт"        data-en="Contact">Контакт</a>
+            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-white/10">
+                <span class="text-xs text-white/50" data-mk="Јазик:" data-en="Language:">Јазик:</span>
+                <button data-lang="mk" class="lang-btn px-3 py-1.5 rounded-full text-xs font-700 bg-gold text-navy">МК</button>
+                <button data-lang="en" class="lang-btn px-3 py-1.5 rounded-full text-xs font-700 border border-white/20 text-white/80">EN</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ============================================================
+     2) ПОЧЕТНА СЕКЦИЈА (Hero)
+============================================================= -->
+<section class="relative min-h-[92vh] flex items-center overflow-hidden bg-navy pt-16 lg:pt-20">
+    <!-- Градиентна основа -->
+    <div class="absolute inset-0 bg-gradient-to-br from-navy via-royal to-navy"></div>
+    <!-- Анимиран сјај -->
+    <div class="absolute -inset-1 hero-sheen bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none"></div>
+    <!-- Дискретни линии од фудбалски терен (SVG мотив) -->
+    <svg class="absolute right-0 top-0 h-full w-1/2 opacity-[.12] hidden md:block" viewBox="0 0 400 600" fill="none" aria-hidden="true">
+        <rect x="20" y="20" width="360" height="560" stroke="#fff" stroke-width="2"/>
+        <line x1="20" y1="300" x2="380" y2="300" stroke="#fff" stroke-width="2"/>
+        <circle cx="200" cy="300" r="70" stroke="#fff" stroke-width="2"/>
+        <rect x="120" y="20" width="160" height="90" stroke="#fff" stroke-width="2"/>
+        <rect x="120" y="490" width="160" height="90" stroke="#fff" stroke-width="2"/>
+    </svg>
+
+    <div class="relative max-w-7xl mx-auto px-5 sm:px-8 w-full">
+        <div class="max-w-3xl py-16 lg:py-24">
+            <!-- LIVE значка за СП 2026 -->
+            <a href="#tournaments" class="reveal inline-flex items-center gap-2 mb-7 rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs font-700 text-white hover:bg-white/15 transition">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold"></span>
+          </span>
+                <span data-mk="ВО ТЕК · Светско првенство 2026™ — нокаут фаза" data-en="LIVE · World Cup 2026™ — knockout stage">ВО ТЕК · Светско првенство 2026™ — нокаут фаза</span>
+            </a>
+
+            <h1 class="reveal font-display font-900 text-white leading-[0.95] tracking-tight text-5xl sm:text-6xl lg:text-7xl uppercase"
+                data-mk="Фудбалот го обединува светот" data-en="Football unites the world">
+                Фудбалот го<br><span class="text-gold">обединува</span> светот
+            </h1>
+
+            <p class="reveal mt-6 text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed"
+               data-mk="FIFA го управува, развива и поврзува светскиот фудбал — со 211 национални федерации обединети околу една заедничка страст и една глобална мисија."
+               data-en="FIFA governs, develops and connects football worldwide — with 211 national associations united around one shared passion and one global mission.">
+                FIFA го управува, развива и поврзува светскиот фудбал — со 211 национални федерации обединети околу една заедничка страст и една глобална мисија.
+            </p>
+
+            <div class="reveal mt-9 flex flex-col sm:flex-row gap-4">
+                <a href="#tournaments" class="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3.5 font-700 text-navy hover:bg-gold/90 transition shadow-lg shadow-gold/20"
+                   data-mk="Преглед на Светското првенство" data-en="Explore the World Cup">Преглед на Светското првенство</a>
+                <a href="#about" class="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-3.5 font-600 text-white hover:bg-white/10 transition"
+                   data-mk="За организацијата" data-en="About the organization">За организацијата</a>
+            </div>
+
+            <!-- Брзи статистики -->
+            <dl class="reveal mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-white/10 pt-8 max-w-2xl">
+                <div>
+                    <dt class="font-display font-800 text-3xl text-white">211</dt>
+                    <dd class="text-xs uppercase tracking-wider text-white/55 mt-1" data-mk="Членки" data-en="Members">Членки</dd>
+                </div>
+                <div>
+                    <dt class="font-display font-800 text-3xl text-white">6</dt>
+                    <dd class="text-xs uppercase tracking-wider text-white/55 mt-1" data-mk="Конфедерации" data-en="Confederations">Конфедерации</dd>
+                </div>
+                <div>
+                    <dt class="font-display font-800 text-3xl text-white">1904</dt>
+                    <dd class="text-xs uppercase tracking-wider text-white/55 mt-1" data-mk="Основана" data-en="Founded">Основана</dd>
+                </div>
+                <div>
+                    <dt class="font-display font-800 text-3xl text-gold">48</dt>
+                    <dd class="text-xs uppercase tracking-wider text-white/55 mt-1" data-mk="Тимови · СП 2026" data-en="Teams · WC 2026">Тимови · СП 2026</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     3) ЗА НАС & ВОДСТВО (About & Leadership)
+============================================================= -->
+<section id="about" class="py-20 lg:py-28 bg-white scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <!-- Заглавие на секцијата -->
+        <div class="reveal max-w-3xl">
+            <p class="text-sm font-700 uppercase tracking-[.2em] text-royal" data-mk="За нас" data-en="About us">За нас</p>
+            <h2 class="font-display font-800 text-4xl lg:text-5xl text-ink mt-3 leading-tight"
+                data-mk="Глобална мисија, локално влијание" data-en="Global mission, local impact">Глобална мисија, локално влијание</h2>
+            <p class="mt-5 text-lg text-ink/70 leading-relaxed"
+               data-mk="Основана во 1904 година во Париз, FIFA (Fédération Internationale de Football Association) е светското управно тело на фудбалот. Нашата цел, утврдена со Статутот на FIFA, е постојано да го подобруваме фудбалот и да го промовираме на глобално ниво — водени од принципите на интегритет, инклузивност и фер-плеј."
+               data-en="Founded in 1904 in Paris, FIFA (Fédération Internationale de Football Association) is the world governing body of football. Our goal, set out in the FIFA Statutes, is to constantly improve football and promote it globally — guided by the principles of integrity, inclusivity and fair play.">
+                Основана во 1904 година во Париз, FIFA (Fédération Internationale de Football Association) е светското управно тело на фудбалот. Нашата цел, утврдена со Статутот на FIFA, е постојано да го подобруваме фудбалот и да го промовираме на глобално ниво — водени од принципите на интегритет, инклузивност и фер-плеј.
+            </p>
+        </div>
+
+        <!-- Цели / вредности -->
+        <div class="grid sm:grid-cols-3 gap-5 mt-12">
+            <div class="reveal rounded-2xl bg-mist p-7 border border-ink/5">
+                <h3 class="font-display font-700 text-lg text-royal" data-mk="Управување" data-en="Governance">Управување</h3>
+                <p class="mt-2 text-sm text-ink/70 leading-relaxed" data-mk="Транспарентно и одговорно водство според Статутот на FIFA." data-en="Transparent and accountable leadership under the FIFA Statutes.">Транспарентно и одговорно водство според Статутот на FIFA.</p>
+            </div>
+            <div class="reveal rounded-2xl bg-mist p-7 border border-ink/5">
+                <h3 class="font-display font-700 text-lg text-royal" data-mk="Развој" data-en="Development">Развој</h3>
+                <p class="mt-2 text-sm text-ink/70 leading-relaxed" data-mk="Инвестирање во инфраструктура, едукација и младински фудбал ширум светот." data-en="Investing in infrastructure, education and youth football worldwide.">Инвестирање во инфраструктура, едукација и младински фудбал ширум светот.</p>
+            </div>
+            <div class="reveal rounded-2xl bg-mist p-7 border border-ink/5">
+                <h3 class="font-display font-700 text-lg text-royal" data-mk="Обединување" data-en="Unity">Обединување</h3>
+                <p class="mt-2 text-sm text-ink/70 leading-relaxed" data-mk="Поврзување на нации и култури преку најпопуларниот спорт на планетата." data-en="Connecting nations and cultures through the planet's most popular sport.">Поврзување на нации и култури преку најпопуларниот спорт на планетата.</p>
+            </div>
+        </div>
+
+        <!-- Водство / Тим -->
+        <div class="reveal mt-16">
+            <h3 class="font-display font-800 text-2xl lg:text-3xl text-ink" data-mk="Водство" data-en="Leadership">Водство</h3>
+            <p class="text-sm text-ink/50 mt-1" data-mk="Илустративни податоци за потребите на проектот." data-en="Illustrative data for the purposes of this project.">Илустративни податоци за потребите на проектот.</p>
+        </div>
+
+        <!-- КАРТИЧКИ ЗА ВОДСТВО (placeholder имиња — заменете со вистински податоци) -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            <!-- Картичка 1 -->
+            <article class="reveal rounded-2xl overflow-hidden border border-ink/10 bg-white hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-28 bg-gradient-to-br from-royal to-navy flex items-end justify-center">
+                    <div class="w-20 h-20 -mb-10 rounded-full bg-gold text-navy font-display font-800 text-2xl flex items-center justify-center ring-4 ring-white">ИП</div>
+                </div>
+                <div class="pt-12 pb-6 px-5 text-center">
+                    <h4 class="font-display font-700 text-ink">Име Презиме</h4>
+                    <p class="text-sm text-royal font-600 mt-1" data-mk="Претседател на FIFA" data-en="FIFA President">Претседател на FIFA</p>
+                </div>
+            </article>
+            <!-- Картичка 2 -->
+            <article class="reveal rounded-2xl overflow-hidden border border-ink/10 bg-white hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-28 bg-gradient-to-br from-royal to-navy flex items-end justify-center">
+                    <div class="w-20 h-20 -mb-10 rounded-full bg-gold text-navy font-display font-800 text-2xl flex items-center justify-center ring-4 ring-white">ИП</div>
+                </div>
+                <div class="pt-12 pb-6 px-5 text-center">
+                    <h4 class="font-display font-700 text-ink">Име Презиме</h4>
+                    <p class="text-sm text-royal font-600 mt-1" data-mk="Генерален секретар" data-en="Secretary General">Генерален секретар</p>
+                </div>
+            </article>
+            <!-- Картичка 3 -->
+            <article class="reveal rounded-2xl overflow-hidden border border-ink/10 bg-white hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-28 bg-gradient-to-br from-royal to-navy flex items-end justify-center">
+                    <div class="w-20 h-20 -mb-10 rounded-full bg-gold text-navy font-display font-800 text-2xl flex items-center justify-center ring-4 ring-white">ИП</div>
+                </div>
+                <div class="pt-12 pb-6 px-5 text-center">
+                    <h4 class="font-display font-700 text-ink">Име Презиме</h4>
+                    <p class="text-sm text-royal font-600 mt-1" data-mk="Член на Извршен комитет" data-en="Executive Committee Member">Член на Извршен комитет</p>
+                </div>
+            </article>
+            <!-- Картичка 4 -->
+            <article class="reveal rounded-2xl overflow-hidden border border-ink/10 bg-white hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-28 bg-gradient-to-br from-royal to-navy flex items-end justify-center">
+                    <div class="w-20 h-20 -mb-10 rounded-full bg-gold text-navy font-display font-800 text-2xl flex items-center justify-center ring-4 ring-white">ИП</div>
+                </div>
+                <div class="pt-12 pb-6 px-5 text-center">
+                    <h4 class="font-display font-700 text-ink">Име Презиме</h4>
+                    <p class="text-sm text-royal font-600 mt-1" data-mk="Член на Извршен комитет" data-en="Executive Committee Member">Член на Извршен комитет</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     4) ГЛОБАЛНИ ПРОГРАМИ И УСЛУГИ (Services / Programs)
+============================================================= -->
+<section id="programs" class="py-20 lg:py-28 bg-navy text-white scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="reveal max-w-3xl">
+            <p class="text-sm font-700 uppercase tracking-[.2em] text-gold" data-mk="Развој" data-en="Development">Развој</p>
+            <h2 class="font-display font-800 text-4xl lg:text-5xl mt-3 leading-tight" data-mk="Столбови на нашето дејствување" data-en="Pillars of our work">Столбови на нашето дејствување</h2>
+            <p class="mt-5 text-lg text-white/70 leading-relaxed" data-mk="Преку насочени глобални програми, FIFA го развива фудбалот на секое ниво — од првите чекори на децата до организацијата на најголемите турнири." data-en="Through targeted global programs, FIFA develops football at every level — from children's first steps to the staging of the biggest tournaments.">Преку насочени глобални програми, FIFA го развива фудбалот на секое ниво — од првите чекори на децата до организацијата на најголемите турнири.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+            <!-- Програма 1 -->
+            <div class="reveal rounded-2xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold/15 flex items-center justify-center text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v7m0-7l6-3.33"/></svg>
+                </div>
+                <h3 class="font-display font-700 text-lg mt-5" data-mk="Развој на младински фудбал" data-en="Youth football development">Развој на младински фудбал</h3>
+                <p class="mt-2 text-sm text-white/65 leading-relaxed" data-mk="Академии, тренери и училишни програми што им овозможуваат на младите таленти прв пристап до организиран фудбал." data-en="Academies, coaches and school programs that give young talents their first access to organized football.">Академии, тренери и училишни програми што им овозможуваат на младите таленти прв пристап до организиран фудбал.</p>
+            </div>
+            <!-- Програма 2 -->
+            <div class="reveal rounded-2xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold/15 flex items-center justify-center text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="font-display font-700 text-lg mt-5" data-mk="FIFA Forward" data-en="FIFA Forward">FIFA Forward</h3>
+                <p class="mt-2 text-sm text-white/65 leading-relaxed" data-mk="Програма за финансирање што инвестира директно во проекти и инфраструктура на сите 211 национални федерации." data-en="A funding program that invests directly in projects and infrastructure across all 211 national associations.">Програма за финансирање што инвестира директно во проекти и инфраструктура на сите 211 национални федерации.</p>
+            </div>
+            <!-- Програма 3 -->
+            <div class="reveal rounded-2xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold/15 flex items-center justify-center text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                </div>
+                <h3 class="font-display font-700 text-lg mt-5" data-mk="Организација на турнири" data-en="Staging tournaments">Организација на турнири</h3>
+                <p class="mt-2 text-sm text-white/65 leading-relaxed" data-mk="Планирање и спроведување на светски првенства и натпревари по највисоки стандарди на квалитет и безбедност." data-en="Planning and delivering World Cups and competitions to the highest standards of quality and safety.">Планирање и спроведување на светски првенства и натпревари по највисоки стандарди на квалитет и безбедност.</p>
+            </div>
+            <!-- Програма 4 -->
+            <div class="reveal rounded-2xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition">
+                <div class="w-12 h-12 rounded-xl bg-gold/15 flex items-center justify-center text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-2a4 4 0 10-4-4 4 4 0 004 4zm6 0a3 3 0 10-2-5.24M5 9a3 3 0 102-5.24"/></svg>
+                </div>
+                <h3 class="font-display font-700 text-lg mt-5" data-mk="Женски фудбал" data-en="Women's football">Женски фудбал</h3>
+                <p class="mt-2 text-sm text-white/65 leading-relaxed" data-mk="Забрзан развој и промоција на женскиот фудбал како еден од најбрзорастечките сегменти на спортот." data-en="Accelerated growth and promotion of women's football as one of the sport's fastest-growing segments.">Забрзан развој и промоција на женскиот фудбал како еден од најбрзорастечките сегменти на спортот.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     5) ТУРНИРИ И РАНГИРАЊЕ (специфичен елемент за FIFA)
+============================================================= -->
+<section id="tournaments" class="py-20 lg:py-28 bg-mist scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <div class="grid lg:grid-cols-2 gap-12 items-start">
+
+            <!-- 5a) Светска ранг-листа (стил на ТВ-семафор) -->
+            <div class="reveal">
+                <p class="text-sm font-700 uppercase tracking-[.2em] text-royal" data-mk="Рангирање" data-en="Ranking">Рангирање</p>
+                <h2 class="font-display font-800 text-3xl lg:text-4xl text-ink mt-3" data-mk="FIFA Светска ранг-листа" data-en="FIFA World Ranking">FIFA Светска ранг-листа</h2>
+                <p class="mt-3 text-sm text-ink/60" data-mk="Топ 5 машки репрезентации. Извор: FIFA/Coca-Cola World Ranking — официјална листа од 11 јуни 2026." data-en="Top 5 men's national teams. Source: FIFA/Coca-Cola World Ranking — official list of 11 June 2026.">Топ 5 машки репрезентации. Извор: FIFA/Coca-Cola World Ranking — официјална листа од 11 јуни 2026.</p>
+
+                <div class="mt-6 rounded-2xl bg-white border border-ink/10 overflow-hidden shadow-sm">
+                    <!-- Заглавие на табелата -->
+                    <div class="grid grid-cols-12 gap-2 bg-navy text-white px-5 py-3 text-[11px] font-700 uppercase tracking-wider">
+                        <div class="col-span-2" data-mk="Поз." data-en="Pos.">Поз.</div>
+                        <div class="col-span-5" data-mk="Држава" data-en="Country">Држава</div>
+                        <div class="col-span-3 text-right" data-mk="Бодови" data-en="Points">Бодови</div>
+                        <div class="col-span-2 text-right" data-mk="Движ." data-en="Move">Движ.</div>
+                    </div>
+
+                    <!-- Ред 1: Аргентина -->
+                    <div class="rank-row grid grid-cols-12 gap-2 items-center px-5 py-4 border-b border-ink/5">
+                        <div class="col-span-2 font-display font-800 text-xl text-gold">1</div>
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="text-2xl">🇦🇷</span>
+                            <span class="font-600 text-ink" data-mk="Аргентина" data-en="Argentina">Аргентина</span>
+                        </div>
+                        <div class="col-span-3 text-right font-display font-700 text-ink tabular-nums">1877.27</div>
+                        <div class="col-span-2 text-right text-sm font-700 text-green-600">▲ 2</div>
+                    </div>
+                    <!-- Ред 2: Шпанија -->
+                    <div class="rank-row grid grid-cols-12 gap-2 items-center px-5 py-4 border-b border-ink/5">
+                        <div class="col-span-2 font-display font-800 text-xl text-ink/70">2</div>
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="text-2xl">🇪🇸</span>
+                            <span class="font-600 text-ink" data-mk="Шпанија" data-en="Spain">Шпанија</span>
+                        </div>
+                        <div class="col-span-3 text-right font-display font-700 text-ink tabular-nums">1874.71</div>
+                        <div class="col-span-2 text-right text-sm font-700 text-ink/40">— 0</div>
+                    </div>
+                    <!-- Ред 3: Франција -->
+                    <div class="rank-row grid grid-cols-12 gap-2 items-center px-5 py-4 border-b border-ink/5">
+                        <div class="col-span-2 font-display font-800 text-xl text-ink/70">3</div>
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="text-2xl">🇫🇷</span>
+                            <span class="font-600 text-ink" data-mk="Франција" data-en="France">Франција</span>
+                        </div>
+                        <div class="col-span-3 text-right font-display font-700 text-ink tabular-nums">1870.92</div>
+                        <div class="col-span-2 text-right text-sm font-700 text-red-500">▼ 2</div>
+                    </div>
+                    <!-- Ред 4: Англија -->
+                    <div class="rank-row grid grid-cols-12 gap-2 items-center px-5 py-4 border-b border-ink/5">
+                        <div class="col-span-2 font-display font-800 text-xl text-ink/70">4</div>
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="text-2xl">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+                            <span class="font-600 text-ink" data-mk="Англија" data-en="England">Англија</span>
+                        </div>
+                        <div class="col-span-3 text-right font-display font-700 text-ink tabular-nums">1819.20</div>
+                        <div class="col-span-2 text-right text-sm font-700 text-ink/40">— 0</div>
+                    </div>
+                    <!-- Ред 5: Португалија -->
+                    <div class="rank-row grid grid-cols-12 gap-2 items-center px-5 py-4">
+                        <div class="col-span-2 font-display font-800 text-xl text-ink/70">5</div>
+                        <div class="col-span-5 flex items-center gap-3">
+                            <span class="text-2xl">🇵🇹</span>
+                            <span class="font-600 text-ink" data-mk="Португалија" data-en="Portugal">Португалија</span>
+                        </div>
+                        <div class="col-span-3 text-right font-display font-700 text-ink tabular-nums">1771.33</div>
+                        <div class="col-span-2 text-right text-sm font-700 text-ink/40">— 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5b) Претстојни / тековни натпревари -->
+            <div class="reveal">
+                <p class="text-sm font-700 uppercase tracking-[.2em] text-royal" data-mk="Натпреварувања" data-en="Competitions">Натпреварувања</p>
+                <h2 class="font-display font-800 text-3xl lg:text-4xl text-ink mt-3" data-mk="Најголеми натпревари" data-en="Flagship competitions">Најголеми натпревари</h2>
+
+                <div class="mt-6 space-y-4">
+                    <!-- Турнир 1: СП 2026 (во тек) -->
+                    <article class="rounded-2xl bg-navy text-white p-6 relative overflow-hidden">
+              <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-gold text-navy text-[11px] font-800 px-3 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-navy animate-pulse"></span>
+                <span data-mk="ВО ТЕК" data-en="LIVE">ВО ТЕК</span>
+              </span>
+                        <h3 class="font-display font-800 text-xl" data-mk="Светско првенство 2026™" data-en="World Cup 2026™">Светско првенство 2026™</h3>
+                        <p class="text-sm text-white/70 mt-1" data-mk="САД · Канада · Мексико · Јуни–Јули 2026" data-en="USA · Canada · Mexico · June–July 2026">САД · Канада · Мексико · Јуни–Јули 2026</p>
+                        <p class="text-sm text-white/60 mt-3" data-mk="Првото проширено издание со 48 репрезентации. Турнирот е во нокаут фаза." data-en="The first expanded edition with 48 teams. The tournament is in the knockout stage.">Првото проширено издание со 48 репрезентации. Турнирот е во нокаут фаза.</p>
+                    </article>
+                    <!-- Турнир 2: СП за жени 2027 -->
+                    <article class="rounded-2xl bg-white border border-ink/10 p-6">
+                        <span class="inline-block rounded-full bg-royal/10 text-royal text-[11px] font-700 px-3 py-1" data-mk="2027" data-en="2027">2027</span>
+                        <h3 class="font-display font-800 text-xl text-ink mt-3" data-mk="Светско првенство за жени 2027™" data-en="Women's World Cup 2027™">Светско првенство за жени 2027™</h3>
+                        <p class="text-sm text-ink/60 mt-1" data-mk="Бразил · Прв СП за жени во Јужна Америка" data-en="Brazil · First Women's World Cup in South America">Бразил · Прв СП за жени во Јужна Америка</p>
+                    </article>
+                    <!-- Турнир 3: Клупско СП 2029 -->
+                    <article class="rounded-2xl bg-white border border-ink/10 p-6">
+                        <span class="inline-block rounded-full bg-royal/10 text-royal text-[11px] font-700 px-3 py-1" data-mk="2029" data-en="2029">2029</span>
+                        <h3 class="font-display font-800 text-xl text-ink mt-3" data-mk="Клупско светско првенство 2029™" data-en="Club World Cup 2029™">Клупско светско првенство 2029™</h3>
+                        <p class="text-sm text-ink/60 mt-1" data-mk="32 клуба · Најдобрите тимови од сите конфедерации" data-en="32 clubs · The best teams from every confederation">32 клуба · Најдобрите тимови од сите конфедерации</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     6) МЕДИУМСКИ ЦЕНТАР / НОВОСТИ (News)
+============================================================= -->
+<section id="news" class="py-20 lg:py-28 bg-white scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="reveal flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+                <p class="text-sm font-700 uppercase tracking-[.2em] text-royal" data-mk="Медиумски центар" data-en="Media centre">Медиумски центар</p>
+                <h2 class="font-display font-800 text-4xl lg:text-5xl text-ink mt-3" data-mk="Вести и соопштенија" data-en="News & releases">Вести и соопштенија</h2>
+            </div>
+            <a href="#" class="text-sm font-700 text-royal hover:text-bright" data-mk="Сите вести →" data-en="All news →">Сите вести →</a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mt-10">
+            <!-- Вест 1 -->
+            <article class="reveal group rounded-2xl overflow-hidden border border-ink/10 hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-44 bg-gradient-to-br from-royal to-navy relative">
+                    <span class="absolute top-3 left-3 rounded-full bg-gold text-navy text-[11px] font-800 px-3 py-1" data-mk="Натпревар" data-en="Match">Натпревар</span>
+                </div>
+                <div class="p-6">
+                    <time class="text-xs text-ink/50 font-600">28.06.2026</time>
+                    <h3 class="font-display font-700 text-lg text-ink mt-2 group-hover:text-royal transition" data-mk="Нокаут фазата на СП 2026 ги одушевува навивачите" data-en="World Cup 2026 knockout stage thrills the fans">Нокаут фазата на СП 2026 ги одушевува навивачите</h3>
+                    <p class="text-sm text-ink/65 mt-2 leading-relaxed" data-mk="Првото проширено светско првенство влезе во елиминациска фаза со рекордна посетеност и неочекувани изненадувања." data-en="The first expanded World Cup entered its knockout phase with record attendance and unexpected upsets.">Првото проширено светско првенство влезе во елиминациска фаза со рекордна посетеност и неочекувани изненадувања.</p>
+                </div>
+            </article>
+            <!-- Вест 2 -->
+            <article class="reveal group rounded-2xl overflow-hidden border border-ink/10 hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-44 bg-gradient-to-br from-bright to-royal relative">
+                    <span class="absolute top-3 left-3 rounded-full bg-gold text-navy text-[11px] font-800 px-3 py-1" data-mk="Развој" data-en="Development">Развој</span>
+                </div>
+                <div class="p-6">
+                    <time class="text-xs text-ink/50 font-600">20.06.2026</time>
+                    <h3 class="font-display font-700 text-lg text-ink mt-2 group-hover:text-royal transition" data-mk="FIFA Forward инвестира во нови младински академии" data-en="FIFA Forward invests in new youth academies">FIFA Forward инвестира во нови младински академии</h3>
+                    <p class="text-sm text-ink/65 mt-2 leading-relaxed" data-mk="Новиот круг на финансирање е насочен кон инфраструктура и едукација на тренери во земјите во развој." data-en="The new funding round targets infrastructure and coach education in developing nations.">Новиот круг на финансирање е насочен кон инфраструктура и едукација на тренери во земјите во развој.</p>
+                </div>
+            </article>
+            <!-- Вест 3 -->
+            <article class="reveal group rounded-2xl overflow-hidden border border-ink/10 hover:shadow-xl hover:shadow-royal/5 transition">
+                <div class="h-44 bg-gradient-to-br from-navy to-royal relative">
+                    <span class="absolute top-3 left-3 rounded-full bg-gold text-navy text-[11px] font-800 px-3 py-1" data-mk="Соопштение" data-en="Release">Соопштение</span>
+                </div>
+                <div class="p-6">
+                    <time class="text-xs text-ink/50 font-600">11.06.2026</time>
+                    <h3 class="font-display font-700 text-lg text-ink mt-2 group-hover:text-royal transition" data-mk="Објавена новата светска ранг-листа" data-en="New World Ranking published">Објавена новата светска ранг-листа</h3>
+                    <p class="text-sm text-ink/65 mt-2 leading-relaxed" data-mk="Аргентина се врати на првото место со минимална предност пред Шпанија, непосредно пред почетокот на СП 2026." data-en="Argentina returned to the top spot by a slim margin over Spain, just before the start of WC 2026.">Аргентина се врати на првото место со минимална предност пред Шпанија, непосредно пред почетокот на СП 2026.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     7) КОНТАКТ И СЕДИШТЕ (Contact)
+============================================================= -->
+<section id="contact" class="py-20 lg:py-28 bg-navy text-white scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-12">
+
+        <!-- Информации за седиштето -->
+        <div class="reveal">
+            <p class="text-sm font-700 uppercase tracking-[.2em] text-gold" data-mk="Контакт" data-en="Contact">Контакт</p>
+            <h2 class="font-display font-800 text-4xl lg:text-5xl mt-3" data-mk="Стапете во контакт" data-en="Get in touch">Стапете во контакт</h2>
+            <p class="mt-5 text-white/70 leading-relaxed" data-mk="За медиумски прашања, поддршка или партнерства, контактирајте го нашето официјално седиште во Цирих." data-en="For media enquiries, support or partnerships, reach out to our official headquarters in Zurich.">За медиумски прашања, поддршка или партнерства, контактирајте го нашето официјално седиште во Цирих.</p>
+
+            <div class="mt-8 space-y-5">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-gold shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-700" data-mk="Седиште" data-en="Headquarters">Седиште</h3>
+                        <p class="text-sm text-white/65 mt-1">FIFA-Strasse 20, 8044 Zürich, Switzerland</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-gold shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-700" data-mk="Е-маил (медиуми / поддршка)" data-en="Email (media / support)">Е-маил (медиуми / поддршка)</h3>
+                        <p class="text-sm text-white/65 mt-1">media@fifa-demo.org</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Контакт форма со JavaScript валидација -->
+        <div class="reveal">
+            <form id="contact-form" novalidate class="rounded-2xl bg-white text-ink p-6 sm:p-8 space-y-5">
+                <div class="grid sm:grid-cols-2 gap-5">
+                    <!-- Име -->
+                    <div>
+                        <label for="firstName" class="block text-sm font-600 mb-1.5" data-mk="Име" data-en="First name">Име</label>
+                        <input id="firstName" name="firstName" type="text"
+                               class="w-full rounded-lg border border-ink/15 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-royal"
+                               data-mk-ph="Вашето име" data-en-ph="Your first name" placeholder="Вашето име" />
+                        <p class="error-msg hidden text-xs text-red-600 mt-1" data-mk="Внесете го вашето име." data-en="Please enter your first name.">Внесете го вашето име.</p>
+                    </div>
+                    <!-- Презиме -->
+                    <div>
+                        <label for="lastName" class="block text-sm font-600 mb-1.5" data-mk="Презиме" data-en="Last name">Презиме</label>
+                        <input id="lastName" name="lastName" type="text"
+                               class="w-full rounded-lg border border-ink/15 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-royal"
+                               data-mk-ph="Вашето презиме" data-en-ph="Your last name" placeholder="Вашето презиме" />
+                        <p class="error-msg hidden text-xs text-red-600 mt-1" data-mk="Внесете го вашето презиме." data-en="Please enter your last name.">Внесете го вашето презиме.</p>
+                    </div>
+                </div>
+                <!-- Е-маил -->
+                <div>
+                    <label for="email" class="block text-sm font-600 mb-1.5" data-mk="Е-маил" data-en="Email">Е-маил</label>
+                    <input id="email" name="email" type="email"
+                           class="w-full rounded-lg border border-ink/15 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-royal"
+                           data-mk-ph="vie@primer.com" data-en-ph="you@example.com" placeholder="vie@primer.com" />
+                    <p class="error-msg hidden text-xs text-red-600 mt-1" data-mk="Внесете валидна е-маил адреса." data-en="Please enter a valid email address.">Внесете валидна е-маил адреса.</p>
+                </div>
+                <!-- Департман -->
+                <div>
+                    <label for="department" class="block text-sm font-600 mb-1.5" data-mk="Департман" data-en="Department">Департман</label>
+                    <select id="department" name="department"
+                            class="w-full rounded-lg border border-ink/15 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                        <option value="" data-mk="— Изберете —" data-en="— Select —">— Изберете —</option>
+                        <option value="media"        data-mk="Медиуми"     data-en="Media">Медиуми</option>
+                        <option value="support"      data-mk="Поддршка"    data-en="Support">Поддршка</option>
+                        <option value="partnerships" data-mk="Партнерства" data-en="Partnerships">Партнерства</option>
+                        <option value="development"  data-mk="Развој"      data-en="Development">Развој</option>
+                        <option value="general"      data-mk="Општо"       data-en="General">Општо</option>
+                    </select>
+                    <p class="error-msg hidden text-xs text-red-600 mt-1" data-mk="Изберете департман." data-en="Please select a department.">Изберете департман.</p>
+                </div>
+                <!-- Порака -->
+                <div>
+                    <label for="message" class="block text-sm font-600 mb-1.5" data-mk="Порака" data-en="Message">Порака</label>
+                    <textarea id="message" name="message" rows="4"
+                              class="w-full rounded-lg border border-ink/15 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-royal resize-none"
+                              data-mk-ph="Вашата порака..." data-en-ph="Your message..." placeholder="Вашата порака..."></textarea>
+                    <p class="error-msg hidden text-xs text-red-600 mt-1" data-mk="Пораката треба да има најмалку 10 знаци." data-en="Message must be at least 10 characters.">Пораката треба да има најмалку 10 знаци.</p>
+                </div>
+
+                <button type="submit" class="w-full rounded-full bg-royal text-white font-700 py-3.5 hover:bg-bright transition"
+                        data-mk="Испрати порака" data-en="Send message">Испрати порака</button>
+
+                <!-- Порака за успех -->
+                <p id="form-success" class="hidden text-center text-sm font-600 text-green-700 bg-green-50 border border-green-200 rounded-lg py-3"
+                   data-mk="✓ Вашата порака е успешно испратена. Ви благодариме!" data-en="✓ Your message has been sent successfully. Thank you!">✓ Вашата порака е успешно испратена. Ви благодариме!</p>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     8) ДОЛЕН ДЕЛ (Footer) + правни елементи
+============================================================= -->
+<footer class="bg-[#060E22] text-white/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+            <!-- Бренд + социјални мрежи -->
+            <div>
+                <div class="flex items-center gap-2 text-white">
+                    <svg viewBox="0 0 48 48" class="w-8 h-8" aria-hidden="true">
+                        <path d="M24 2 L42 9 V25 C42 36 34 43 24 46 C14 43 6 36 6 25 V9 Z" fill="#1E50A2" stroke="#C9A24B" stroke-width="1.6"/>
+                        <circle cx="24" cy="23" r="9" fill="none" stroke="#fff" stroke-width="1.5"/>
+                    </svg>
+                    <span class="font-display font-900 text-xl">FIFA</span>
+                </div>
+                <p class="text-sm mt-4 leading-relaxed" data-mk="Фудбалот го обединува светот." data-en="Football unites the world.">Фудбалот го обединува светот.</p>
+                <!-- Социјални мрежи -->
+                <div class="flex items-center gap-3 mt-5">
+                    <a href="#" aria-label="X" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                        <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </a>
+                    <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                        <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 01-1.38-.9 3.7 3.7 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.2 15.58 2.2 15.2 2.2 12s0-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.42 2.2 8.8 2.2 12 2.2zm0 1.8c-3.15 0-3.5 0-4.74.07-.9.04-1.38.19-1.7.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.8-.32 1.7C3.62 8.96 3.6 9.3 3.6 12s0 3.04.07 4.26c.04.9.19 1.38.32 1.7.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.8.28 1.7.32 1.24.07 1.59.07 4.74.07s3.5 0 4.74-.07c.9-.04 1.38-.19 1.7-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.8.32-1.7.07-1.22.07-1.56.07-4.26s0-3.04-.07-4.26c-.04-.9-.19-1.38-.32-1.7a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.8-.28-1.7-.32C15.5 4 15.15 4 12 4zm0 3.06A4.94 4.94 0 1112 17a4.94 4.94 0 010-9.88zm0 1.8a3.14 3.14 0 100 6.28 3.14 3.14 0 000-6.28zM17.34 6a1.15 1.15 0 110 2.3 1.15 1.15 0 010-2.3z"/></svg>
+                    </a>
+                    <a href="#" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                        <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.12-2.13C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.52A3 3 0 00.5 6.2 31.3 31.3 0 000 12a31.3 31.3 0 00.5 5.8 3 3 0 002.12 2.13c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3 3 0 002.12-2.13A31.3 31.3 0 0024 12a31.3 31.3 0 00-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Линкови 1 -->
+            <div>
+                <h4 class="text-white font-700 text-sm" data-mk="Организација" data-en="Organization">Организација</h4>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                    <li><a href="#about" class="hover:text-white transition" data-mk="За нас" data-en="About">За нас</a></li>
+                    <li><a href="#programs" class="hover:text-white transition" data-mk="Развој" data-en="Development">Развој</a></li>
+                    <li><a href="#tournaments" class="hover:text-white transition" data-mk="Натпреварувања" data-en="Competitions">Натпреварувања</a></li>
+                    <li><a href="#news" class="hover:text-white transition" data-mk="Вести" data-en="News">Вести</a></li>
+                </ul>
+            </div>
+
+            <!-- Линкови 2 -->
+            <div>
+                <h4 class="text-white font-700 text-sm" data-mk="Правни документи" data-en="Legal">Правни документи</h4>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                    <li><a href="#" class="hover:text-white transition" data-mk="Услови на користење" data-en="Terms of Service">Услови на користење</a></li>
+                    <li><a href="#" class="hover:text-white transition" data-mk="Политика за приватност" data-en="Privacy Policy">Политика за приватност</a></li>
+                    <li><a href="#" class="hover:text-white transition" data-mk="Политика за колачиња" data-en="Cookie Policy">Политика за колачиња</a></li>
+                </ul>
+            </div>
+
+            <!-- Контакт -->
+            <div>
+                <h4 class="text-white font-700 text-sm" data-mk="Седиште" data-en="Headquarters">Седиште</h4>
+                <p class="mt-4 text-sm leading-relaxed">FIFA-Strasse 20<br>8044 Zürich<br>Switzerland</p>
+            </div>
+        </div>
+
+        <!-- Долна лента + правен дисклејмер -->
+        <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <p>© 2026 · <span data-mk="Сите права задржани." data-en="All rights reserved.">Сите права задржани.</span></p>
+            <p class="text-white/45 text-center sm:text-right max-w-md"
+               data-mk="Демонстративен студентски проект инспириран од FIFA. Не е официјален и не е поврзан со Fédération Internationale de Football Association."
+               data-en="A demonstrative student project inspired by FIFA. Not official and not affiliated with the Fédération Internationale de Football Association.">
+                Демонстративен студентски проект инспириран од FIFA. Не е официјален и не е поврзан со Fédération Internationale de Football Association.
+            </p>
+        </div>
+    </div>
+</footer>
+
+<!-- ============================================================
+     COOKIE BANNER (задолжителен)
+============================================================= -->
+<div id="cookie-banner" class="fixed bottom-0 inset-x-0 z-50 bg-navy/95 backdrop-blur-md border-t border-white/10 px-5 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center gap-4 justify-between">
+        <p class="text-sm text-white/80 text-center sm:text-left"
+           data-mk="Користиме колачиња за да го подобриме вашето искуство на страницата. Со продолжување се согласувате со нашата Политика за колачиња."
+           data-en="We use cookies to improve your experience on this site. By continuing, you agree to our Cookie Policy.">
+            Користиме колачиња за да го подобриме вашето искуство на страницата. Со продолжување се согласувате со нашата Политика за колачиња.
+        </p>
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="#" class="text-sm text-white/60 hover:text-white underline" data-mk="Дознај повеќе" data-en="Learn more">Дознај повеќе</a>
+            <button id="cookie-accept" class="rounded-full bg-gold text-navy font-700 text-sm px-6 py-2.5 hover:bg-gold/90 transition"
+                    data-mk="Прифати" data-en="Accept">Прифати</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT ЛОГИКА
+============================================================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        /* ---------- 1) ХАМБУРГЕР МЕНИ (мобилно) ---------- */
+        const hamburger  = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen   = document.getElementById('icon-open');
+        const iconClose  = document.getElementById('icon-close');
+
+        function toggleMenu(open) {
+            mobileMenu.classList.toggle('hidden', !open);
+            iconOpen.classList.toggle('hidden', open);
+            iconClose.classList.toggle('hidden', !open);
+            hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        hamburger.addEventListener('click', function () {
+            const isOpen = !mobileMenu.classList.contains('hidden');
+            toggleMenu(!isOpen);
+        });
+        // Затвори го менито по клик на линк
+        document.querySelectorAll('.mobile-link').forEach(function (link) {
+            link.addEventListener('click', function () { toggleMenu(false); });
+        });
+
+        /* ---------- 2) ПОВЕЌЕЈАЗИЧНОСТ (МК / EN) ---------- */
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+
+            // Текстуална содржина
+            document.querySelectorAll('[data-' + lang + ']').forEach(function (el) {
+                const val = el.getAttribute('data-' + lang);
+                if (val !== null) el.textContent = val;
+            });
+            // Placeholder атрибути
+            document.querySelectorAll('[data-' + lang + '-ph]').forEach(function (el) {
+                el.setAttribute('placeholder', el.getAttribute('data-' + lang + '-ph'));
+            });
+            // <title> и <meta description>
+            const titleEl = document.querySelector('title');
+            if (titleEl && titleEl.getAttribute('data-' + lang)) document.title = titleEl.getAttribute('data-' + lang);
+
+            // Визуелно активно копче
+            langButtons.forEach(function (btn) {
+                const active = btn.dataset.lang === lang;
+                btn.classList.toggle('bg-gold', active);
+                btn.classList.toggle('text-navy', active);
+                btn.classList.toggle('text-white/80', !active);
+            });
+        }
+        langButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () { setLanguage(btn.dataset.lang); });
+        });
+        // Почетен јазик: македонски
+        setLanguage('mk');
+
+        /* ---------- 3) ВАЛИДАЦИЈА НА КОНТАКТ ФОРМАТА ---------- */
+        const form    = document.getElementById('contact-form');
+        const success = document.getElementById('form-success');
+
+        // Помошна функција: прикажи/сокриј порака за грешка под полето
+        function setError(input, show) {
+            const msg = input.parentElement.querySelector('.error-msg');
+            if (msg) msg.classList.toggle('hidden', !show);
+            input.classList.toggle('border-red-500', show);
+            input.classList.toggle('border-ink/15', !show);
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            let valid = true;
+
+            const firstName  = document.getElementById('firstName');
+            const lastName   = document.getElementById('lastName');
+            const email      = document.getElementById('email');
+            const department = document.getElementById('department');
+            const message    = document.getElementById('message');
+
+            // Име: задолжително
+            const fnOk = firstName.value.trim().length > 0;
+            setError(firstName, !fnOk); if (!fnOk) valid = false;
+
+            // Презиме: задолжително
+            const lnOk = lastName.value.trim().length > 0;
+            setError(lastName, !lnOk); if (!lnOk) valid = false;
+
+            // Е-маил: едноставен, но робустен regex
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const emOk = emailRegex.test(email.value.trim());
+            setError(email, !emOk); if (!emOk) valid = false;
+
+            // Департман: мора да биде избран
+            const depOk = department.value !== '';
+            setError(department, !depOk); if (!depOk) valid = false;
+
+            // Порака: најмалку 10 знаци
+            const msgOk = message.value.trim().length >= 10;
+            setError(message, !msgOk); if (!msgOk) valid = false;
+
+            // Резултат
+            if (valid) {
+                success.classList.remove('hidden');
+                form.reset();
+                setTimeout(function () { success.classList.add('hidden'); }, 5000);
+            } else {
+                success.classList.add('hidden');
+            }
+        });
+
+        /* ---------- 4) COOKIE BANNER ---------- */
+        const banner = document.getElementById('cookie-banner');
+        document.getElementById('cookie-accept').addEventListener('click', function () {
+            banner.style.display = 'none';
+        });
+
+        /* ---------- 5) ПОЈАВУВАЊЕ ПРИ СКРОЛ (reveal) ---------- */
+        const reveals = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            reveals.forEach(function (el) { io.observe(el); });
+        } else {
+            // Резервна опција: прикажи сѐ
+            reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        }
+
+    });
+</script>
+</body>
+</html>
